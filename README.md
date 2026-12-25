@@ -1,11 +1,27 @@
 # genai-logic-admin
 
-A planned replacement for the Admin App (safrs-react-admin, "SRA"). It builds a multi-table app at run time from a project's
-`ui/admin/admin.yaml`, in the format projects already have. React 19, React-admin 5, MUI 9, MUI X Data Grid, Vite.
+The Admin App for GenAI-Logic ("GLA"). It builds a multi-table app at run time from a project's `ui/admin/admin.yaml`. React 19, React-admin 5, MUI 9, MUI X Data Grid, Vite.
 
-## Try it
+## Status
 
-It serves from any GenAI-Logic project, with no change to the project:
+**New, and the default for new projects** in GenAI-Logic releases after 17.07.04. Existing projects stay on the earlier Admin App
+(safrs-react-admin, "SRA") until you change them.
+
+**SRA is still included, as a fallback.** Both apps read the same `admin.yaml`, so you can switch either way without changing your application.
+To go back to SRA, set this in the project's `ui/admin/admin.yaml`, and refresh the browser:
+
+```yaml
+settings:
+  style_guide:
+    admin_app: sra    # or gla
+```
+
+To set it for all new projects, or with an environment variable, see
+[Choose the Admin App](https://apilogicserver.github.io/Docs/Admin-Customization/#choose-the-admin-app).
+
+## Run your own build
+
+GenAI-Logic includes a build of this app, so you need this only to change it. It serves from any project, with no change to the project:
 
 ```bash
 npm install && npm run build
@@ -52,10 +68,15 @@ and `[...].includes(...)`. Names with underscores work.
 
 ## Not supported
 
+If you need one of these, use SRA (see [Status](#status)).
+
 - Custom components named in the yaml (`component`, `user_component`, and page overrides such as `list` or `show`): shown as standard fields
   and pages.
 - Tabs for a record's parents (`direction: toone`): the parent's name on the record opens a preview instead.
 - `settings.Home` (ApiFab, WebGenAI), choosing several rows to delete at once, and uploading an image (its address is typed in).
+
+**Known limitation:** fields that rules derive (sums, formulas) look editable. The rules still compute them, so a value typed there is ignored.
+Set `readonly: true` on the attribute to prevent typing.
 
 ## Test
 
@@ -66,8 +87,8 @@ npx playwright test nw       # the nw tour, in Chrome
 npx playwright test states   # Keycloak and action buttons
 ```
 
-The Playwright tests change data. Run each on a **scratch copy** of its sample, on port 5656, serving this build: `samples/nw_sample` (add the
-`menu_filters` above to its Order), and `samples/data_modeling/basic_demo_states` (needs the Keycloak container; copy it again before each run).
+The Playwright tests change data. Run each on a **scratch copy** of its sample, on port 5656, serving this build: `samples/nw_sample` (in
+17.07.04 or earlier, add the `menu_filters` above to its Order), and `samples/data_modeling/basic_demo_states` (needs the Keycloak container; copy it again before each run).
 
 ## Where things are
 

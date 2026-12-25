@@ -3,13 +3,17 @@
 For AI assistants and developers changing this app. To run it, see [../README.md](../README.md). The code is the reference for
 details; this file has what the code does not say: the shape, the reasons, and the traps.
 
-## Status (Dec 24 2026)
+## Status (Dec 25 2026)
 
-- A first trial, written from scratch. GenAI-Logic still ships SRA (`../safrs-react-admin`), and nothing here is in a release.
+- Written from scratch, to replace SRA (`../safrs-react-admin`). **The default for new projects** in releases after 17.07.04 (that release includes
+  it, as an option).
+- **SRA still ships, as the fallback:** `admin_app: sra` in a project's `admin.yaml` returns to it. Existing projects, with no `admin_app`, stay on SRA.
+  The fallback works only while both apps read the same `admin.yaml`, so keep it that way.
+- **Known gaps:** derived fields look editable unless the yaml says `readonly: true`; the list search problem in "Traps"; real Windows is not tested yet.
 - **Goals and library choices:** "Rewrite: Val's goals" and "Which UI libraries" in the
   [SRA assessment](../../ApiLogicServer-src/internal_dev/react-admin/sra-assessment-2026-12-09.md). In short: today's `admin.yaml` works unedited, rows are
   edited in the list (with lookups), menu items can open a filtered list, and `show_when` and the `home.js` dashboard still work.
-- That document also records the trial's results: which tours passed, and that all 72 gold `admin*.yaml` files are read.
+- That document also records the first trial's results: which tours passed, and that all 72 gold `admin*.yaml` files are read.
 
 ## How it runs
 
@@ -71,7 +75,7 @@ The commands are in the README, "Test". What each covers:
 |---|---|---|
 | `npm test` | the yaml, `show_when`, filters, values | nothing |
 | `npm run typecheck` | types | nothing |
-| `playwright test nw` | the nw tour, row editing, menu filters, cards, tree, map | a scratch copy of `nw_sample` on 5656, serving this build, with `menu_filters` added to its Order |
+| `playwright test nw` | the nw tour, row editing, menu filters, cards, tree, map | a scratch copy of `nw_sample` on 5656, serving this build (in 17.07.04 or earlier, add `menu_filters` to its Order) |
 | `playwright test states` | Keycloak login, action buttons | a fresh scratch copy of `basic_demo_states` on 5656, and the Keycloak container |
 
 - The Playwright tests run against `build/`, so run `npm run build` first.
@@ -79,10 +83,11 @@ The commands are in the README, "Test". What each covers:
 - The tours follow `sra-test-plan.md` (gold: `prototypes/manager/system/ApiLogicServer-Internal-Dev/`). Use it to compare with SRA.
 - Port 5656 is shared with BLT and F5. Stop the server when you finish.
 
-## How it would ship (not decided)
+## How it ships
 
-SRA's minified build is copied by hand into gold, in `api_logic_server_cli/create_from_model/safrs-react-admin-npm-build/`, which is
-gitignored. The procedure is in ApiLogicServer-src's `dev-architecture.md`, "How the Admin App (SRA) gets into GenAI-Logic".
-
-If this app replaces SRA, the assessment ("Packaging for a rewrite") recommends a tagged release that gold names by version,
-instead of the hand copy. That is Val's decision.
+- **The build is copied into gold**, in `../ApiLogicServer-src/api_logic_server_cli/create_from_model/genai-logic-admin-build/`, and committed there.
+  Its `build-info.txt` names the commit it came from. BLT and the release then package it. Copy it only when Val asks.
+- **Commit and push here first**, so the build traces to published source. Replace the whole folder, because file names change with each build.
+- **The steps, and how a project picks its Admin App**, are in ApiLogicServer-src's `dev-architecture.md`, "How the Admin App (SRA or GLA) is located".
+- **The default for new projects** is `admin_app` in gold's `prototypes/manager/system/style-guide.yaml`.
+- BLT does not open the Admin App in a browser: the Playwright tests here are the check.
