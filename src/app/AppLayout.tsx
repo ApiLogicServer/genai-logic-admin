@@ -1,0 +1,80 @@
+import { useState, type ReactNode } from "react";
+import { Box, Dialog, DialogContent, DialogTitle, Divider, ListItemIcon, ListItemText, MenuItem, TextField } from "@mui/material";
+import FilterIcon from "@mui/icons-material/FilterAlt";
+import HomeIcon from "@mui/icons-material/HomeOutlined";
+import PaletteIcon from "@mui/icons-material/PaletteOutlined";
+import TableIcon from "@mui/icons-material/TableRowsOutlined";
+import { AppBar, Layout, Logout, Menu, TitlePortal, UserMenu, useStore } from "react-admin";
+import { useLocation } from "react-router-dom";
+import { useConfig } from "../config/context";
+import { PreviewProvider } from "../pages/ParentPreview";
+import { THEMES } from "./themes";
+
+export const THEME_KEY = "colorTheme"; // the user's own choice; "" follows the project
+
+const Settings = ({ close }: { close: () => void }) => {
+  const { theme } = useConfig();
+  const [chosen, choose] = useStore<string>(THEME_KEY, "");
+  return (
+    <Dialog open onClose={close} maxWidth="xs" fullWidth>
+      <DialogTitle>UI Settings</DialogTitle>
+      <DialogContent>
+        <TextField variant="outlined" select fullWidth label="Color theme" value={chosen} onChange={(event) => choose(event.target.value)} sx={{ mt: 1 }}
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+          <MenuItem value="">Project default ({theme ?? "forest"})</MenuItem>
+          {Object.entries(THEMES).map(([name, each]) => <MenuItem key={name} value={name}>{each.label}</MenuItem>)}
+        </TextField>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const AppMenuBar = () => {
+  const { authentication } = useConfig();
+  const [open, setOpen] = useState(false);
+  return <>
+    <AppBar userMenu={<UserMenu>
+      <MenuItem onClick={() => setOpen(true)}><ListItemIcon><PaletteIcon fontSize="small" /></ListItemIcon><ListItemText>UI Settings</ListItemText></MenuItem>
+      {authentication && <Divider />}
+      {authentication && <Logout />}
+    </UserMenu>}>
+      <TitlePortal /><Box sx={{ flex: 1 }} />
+    </AppBar>
+    {open && <Settings close={() => setOpen(false)} />}
+  </>;
+};
+
+const pathFor = (name: string, filter?: Record<string, unknown>) => {
+  // the address holds the list's state, so a menu filter is just an address. Without a filter, clear the last one.
+  const query = new URLSearchParams({ filter: JSON.stringify(filter ?? {}), page: "1" });
+  return `/${encodeURIComponent(name)}?${query}`;
+};
+
+const AppMenu = () => {
+  const { resources } = useConfig();
+  const { pathname, search } = useLocation();
+  const current = new URLSearchParams(search).get("filter");
+  return (
+    <Menu sx={{ pb: 4 }}>
+      <Menu.Item to="/" primaryText="Home" leftIcon={<HomeIcon />} />
+      {Object.values(resources).filter((each) => !each.hidden).flatMap((each) => {
+        const here = pathname.split("/")[1] === encodeURIComponent(each.name);
+        const filtered = each.menuFilters.find((one) => here && JSON.stringify(one.filter) === current);
+        const mark = (on: boolean) => ({ selected: on, className: on ? "RaMenuItemLink-active" : undefined });
+        return [
+          <Menu.Item key={each.name} to={pathFor(each.name)} primaryText={each.label} leftIcon={<TableIcon />} {...mark(here && !filtered)} />,
+          ...each.menuFilters.map((one) => (
+            <Menu.Item key={`${each.name}.${one.label}`} to={pathFor(each.name, one.filter)} primaryText={one.label}
+              leftIcon={<FilterIcon fontSize="small" />} sx={{ pl: 3.5, fontSize: 14 }} {...mark(filtered === one)} />
+          )),
+        ];
+      })}
+    </Menu>
+  );
+};
+
+export const AppLayout = ({ children }: { children?: ReactNode }) => (
+  <Layout appBar={AppMenuBar} menu={AppMenu} sx={{ "& .RaLayout-content": { px: { xs: 1, sm: 3 }, minWidth: 0 } }}>
+    <PreviewProvider>{children}</PreviewProvider>
+  </Layout>
+);
