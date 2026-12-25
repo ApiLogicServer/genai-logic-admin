@@ -193,13 +193,13 @@ test("a multi-column key: a Location's Orders", async ({ page }) => {
 test("theme: chosen in UI Settings, and kept", async ({ page }) => {
   await open(page, "/Category");
   const bar = page.locator("header").first();
-  await expect(bar).toHaveCSS("background-color", "rgb(0, 66, 37)");
+  await expect(bar).toHaveCSS("background-color", "rgb(77, 20, 140)");
   await page.getByRole("button", { name: /profile|admin/i }).click();
   await page.getByRole("menuitem", { name: "UI Settings" }).click();
   await page.getByRole("combobox", { name: "Color theme" }).click();
-  await page.getByRole("option", { name: "Violet" }).click();
+  await page.getByRole("option", { name: "Forest" }).click();
   await page.reload();
-  await expect(bar).toHaveCSS("background-color", "rgb(77, 20, 140)");
+  await expect(bar).toHaveCSS("background-color", "rgb(0, 66, 37)");
 });
 
 test("cards: Employees, with photos", async ({ page }) => {
@@ -226,3 +226,13 @@ test("map: Suppliers by country", async ({ page }) => {
   await page.getByRole("button", { name: /New Orleans/ }).click();
   await expect(page.getByRole("heading", { name: /New Orleans/ })).toBeVisible();
 });
+
+for (const [path, button] of [["/Employee", "Cards"], ["/Customer", "Map"], ["/Order", "Add"], ["/Order/10643", "Save"]]) {
+  test(`narrow window: ${path} fits, and ${button} is on screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await open(page, path);
+    if (path.split("/").length === 2) await expect(page.locator(".MuiDataGrid-row").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: button, exact: true }).first()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1200);
+  });
+}

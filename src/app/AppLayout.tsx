@@ -8,7 +8,7 @@ import { AppBar, Layout, Logout, Menu, TitlePortal, UserMenu, useStore } from "r
 import { useLocation } from "react-router-dom";
 import { useConfig } from "../config/context";
 import { PreviewProvider } from "../pages/ParentPreview";
-import { THEMES } from "./themes";
+import { DEFAULT_THEME, THEMES } from "./themes";
 
 export const THEME_KEY = "colorTheme"; // the user's own choice; "" follows the project
 
@@ -21,7 +21,7 @@ const Settings = ({ close }: { close: () => void }) => {
       <DialogContent>
         <TextField variant="outlined" select fullWidth label="Color theme" value={chosen} onChange={(event) => choose(event.target.value)} sx={{ mt: 1 }}
           slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
-          <MenuItem value="">Project default ({theme ?? "forest"})</MenuItem>
+          <MenuItem value="">Project default ({theme ?? DEFAULT_THEME})</MenuItem>
           {Object.entries(THEMES).map(([name, each]) => <MenuItem key={name} value={name}>{each.label}</MenuItem>)}
         </TextField>
       </DialogContent>
@@ -73,8 +73,9 @@ const AppMenu = () => {
   );
 };
 
+// minWidth: react-admin's layout is otherwise as wide as its content, so a wide grid pushes the buttons off screen
 export const AppLayout = ({ children }: { children?: ReactNode }) => (
-  <Layout appBar={AppMenuBar} menu={AppMenu} sx={{ "& .RaLayout-content": { px: { xs: 1, sm: 3 }, minWidth: 0 } }}>
+  <Layout appBar={AppMenuBar} menu={AppMenu} sx={{ minWidth: 0, "& .RaLayout-content": { px: { xs: 1, sm: 3 }, minWidth: 0 } }}>
     <PreviewProvider>{children}</PreviewProvider>
   </Layout>
 );

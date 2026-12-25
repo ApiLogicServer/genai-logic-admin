@@ -29,5 +29,8 @@ export const THEMES: Record<string, AppTheme> = {
   house: { label: "House", light: houseLightTheme, dark: houseDarkTheme },
 };
 
+/** the theme when admin.yaml names none, or an unknown one */
+export const DEFAULT_THEME = "violet";
+
 export const themeNamed = (name?: string): AppTheme =>
-  THEMES[(name ?? "").trim().toLowerCase().replace(/theme$/, "")] ?? THEMES.forest;
+  THEMES[(name ?? "").trim().toLowerCase().replace(/theme$/, "")] ?? THEMES[DEFAULT_THEME];
