@@ -27,6 +27,7 @@ test("login: a wrong password is refused; then the home page has the dashboard",
   await expect(page.getByText(/did not match/)).toBeVisible();
   await login(page);
   await expect(page.getByText("Welcome to GenAI-Logic")).toBeVisible();
+  await expect(page.locator(".app-version")).toHaveText(/\d+\.\d+\.\d+ .*built \d{4}-\d\d-\d\d/);
   await expect(page.frameLocator("#iframeTargetDashboard").frameLocator("iframe >> nth=0").locator("canvas").first()).toBeVisible();
 });
 

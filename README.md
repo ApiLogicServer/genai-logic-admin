@@ -1,6 +1,6 @@
 # genai-logic-admin
 
-A trial replacement for the Admin App (safrs-react-admin, "SRA"). It builds a multi-table app at run time from a project's
+A planned replacement for the Admin App (safrs-react-admin, "SRA"). It builds a multi-table app at run time from a project's
 `ui/admin/admin.yaml`, in the format projects already have. React 19, React-admin 5, MUI 9, MUI X Data Grid, Vite.
 
 ## Try it
@@ -25,6 +25,11 @@ address for the project: `ADMIN_SERVER=http://localhost:5657 npm run dev`.
   own kind), a map (an attribute named `Country`; drawn from data in the build, with no map service).
 - One page to read, edit and add a record; parent preview; column chooser and filters; dark mode; a warning before losing edits.
 - `admin.yaml` is read on every start and never cached, and logins are kept per project.
+
+## Version
+
+The home page shows it, at the top right: the version, the commit it was built from, and the build date. To change the version, run
+`npm version <new version> --no-git-tag-version`, commit, then build. A build from uncommitted source says so.
 
 ## admin.yaml: two optional additions
 

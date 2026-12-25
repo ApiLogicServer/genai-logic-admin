@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { Box, Card, CardActionArea, CardContent, LinearProgress, Paper, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { APP_INFO } from "../app/version";
 import { useConfig } from "../config/context";
 
 const loaded = new Map<string, Promise<void>>();
@@ -46,6 +47,12 @@ const Overview = () => {
   );
 };
 
+const Version = () => (
+  <Typography variant="caption" component="div" className="app-version" sx={{ mb: 0.5, textAlign: "right", color: "text.secondary" }}>
+    Admin App (genai-logic-admin) {APP_INFO.version} · {APP_INFO.commit && `${APP_INFO.commit} · `}built {APP_INFO.built}
+  </Typography>
+);
+
 export const HomePage = () => {
   const { homeJS, raw } = useConfig();
   const [html, setHtml] = useState<string | null>(); // null: there is none
@@ -56,7 +63,8 @@ export const HomePage = () => {
       .catch((problem) => { console.warn(problem); setHtml(null); });
   }, [homeJS, raw]);
   return (
-    <Box sx={{ py: 2 }}>
+    <Box sx={{ pt: 0.5, pb: 2 }}>
+      <Version /> {/* at the top: the project's page can be long */}
       {html === undefined && <LinearProgress />}
       {html === null && <Overview />}
       {/* the page's HTML is written for a light background */}

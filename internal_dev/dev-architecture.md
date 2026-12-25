@@ -31,6 +31,7 @@ No code is generated, and nothing is built per project. The app knows a project 
 | `show_when` | `src/config/showWhen.ts` |
 | Requests, filters, error messages | `src/data/dataProvider.ts` |
 | Login | `src/data/auth.ts` |
+| The version on the home page | `version` in `package.json`; `vite.config.ts` adds the commit and build date |
 | A field's type, input or display | `src/fields/`: `kinds.ts` decides the type |
 | Adding and changing rows in place | `src/grid/RowGrid.tsx`, used by lists and child tabs |
 | List views (cards, tree, map) | `viewsOf` in `src/pages/ListPage.tsx`, then the view's own file |
