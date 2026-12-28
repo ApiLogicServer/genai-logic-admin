@@ -1,5 +1,6 @@
 /* A list as cards: the picture if the resource has one, the name, and the first few values. */
-import { Avatar, Box, Card, CardActionArea, CardContent, Typography } from "@mui/material";
+import { useState } from "react";
+import { Box, Card, CardActionArea, CardContent, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useConfig } from "../config/context";
 import type { Attribute, Resource } from "../config/adminYaml";
@@ -7,6 +8,16 @@ import { PARENTS, type Row } from "../data/dataProvider";
 import { nameOf } from "../fields/FieldValue";
 import { format, isEmpty, kindOf } from "../fields/kinds";
 import { recordPath } from "./ParentPreview";
+
+/** no picture, or one that does not load, takes no space: the card then starts with the name */
+const Picture = ({ src, alt }: { src: string; alt: string }) => {
+  const [failed, setFailed] = useState(false);
+  return failed ? null : (
+    <Box sx={{ height: 170, bgcolor: "action.hover" }}>
+      <Box component="img" src={src} alt={alt} onError={() => setFailed(true)} sx={{ width: 1, height: 170, display: "block", objectFit: "contain" }} />
+    </Box>
+  );
+};
 
 export const CardsView = ({ resource, rows }: { resource: Resource; rows: Row[] }) => {
   const navigate = useNavigate();
@@ -28,11 +39,7 @@ export const CardsView = ({ resource, rows }: { resource: Resource; rows: Row[] 
       {rows.map((row) => (
         <Card key={row.id} variant="outlined" data-card={row.id}>
           <CardActionArea onClick={() => navigate(recordPath(resource.name, row.id))} sx={{ height: 1, display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start" }}>
-            {image && <Box sx={{ height: 170, display: "grid", placeItems: "center", bgcolor: "action.hover" }}>
-              <Avatar variant="square" src={String(row[image] ?? "")} alt={nameOf(resource, row)}
-                sx={{ width: 1, height: 170, fontSize: 48, bgcolor: "transparent", color: "text.disabled" }}
-                slotProps={{ img: { style: { objectFit: "contain" } } }}>{nameOf(resource, row).slice(0, 1)}</Avatar>
-            </Box>}
+            {image && !isEmpty(row[image]) && <Picture key={String(row[image])} src={String(row[image])} alt={nameOf(resource, row)} />}
             <CardContent>
               <Typography sx={{ fontWeight: 600 }}>{nameOf(resource, row)}</Typography>
               {details.filter((each) => !isEmpty(row[each.name])).slice(0, 3).map((each) => (

@@ -254,6 +254,15 @@ test("cards: an image is found from its values, when the yaml does not say so", 
   await expect(page.locator("[data-card]").first().locator("img")).toBeVisible();
 });
 
+test("cards: a picture that does not load leaves no empty space", async ({ page }) => {
+  await page.route("**/ui/images/Employee/davolio.jpg", (route) => route.fulfill({ status: 404 }));
+  await open(page, "/Employee");
+  await page.getByRole("button", { name: "Cards" }).click();
+  await expect(page.locator('[data-card="6"] img')).toBeVisible();
+  await expect(page.locator('[data-card="1"]')).toContainText("Davolio");
+  await expect(page.locator('[data-card="1"] img')).toHaveCount(0);
+});
+
 test("cards: a table with no picture shows its name and first values, parents by name", async ({ page }) => {
   await open(page, "/Order");
   await page.getByRole("button", { name: "Cards" }).click();
