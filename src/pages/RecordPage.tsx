@@ -19,7 +19,7 @@ import { FieldInput } from "../fields/FieldInput";
 import { FieldValue, nameOf } from "../fields/FieldValue";
 import { isEmpty, kindOf, toServer } from "../fields/kinds";
 import { RowGrid } from "../grid/RowGrid";
-import { InfoButton, InfoText } from "./Info";
+import { HelpButton } from "../help/HelpPanel";
 import { recordPath } from "./ParentPreview";
 
 const listPath = (resource: Resource) => `/${encodeURIComponent(resource.name)}`;
@@ -205,7 +205,7 @@ export const RecordPage = ({ name, mode, shownId }: { name: string; mode: "show"
           <Typography variant="h5" component="h1" sx={{ fontWeight: 600 }}>{inserting ? title : nameOf(resource, saved)}</Typography>
         </Box>
         <Box sx={{ flex: 1 }} />
-        <InfoButton html={resource.infoShow} />
+        {!shownId && <HelpButton />}
         {editing ? <>
           <Button onClick={cancel}>Cancel</Button>
           {inserting && <Button variant="outlined" disabled={busy} onClick={() => save("another")}>Save and add another</Button>}
@@ -217,7 +217,6 @@ export const RecordPage = ({ name, mode, shownId }: { name: string; mode: "show"
         </>}
       </Stack>
       {error && <Alert severity="error" onClose={() => setError(undefined)} sx={{ mb: 2 }}>{error}</Alert>}
-      <InfoText html={resource.infoShow} />
       <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 1 }}>
         <Fields resource={resource} row={row} editing={editing} inserting={inserting} missing={missing}
           onChange={(values) => { started.current ??= saved; setEdits((all) => ({ ...all, ...values })); }} />

@@ -64,6 +64,7 @@ export interface AdminConfig {
   homeJS?: string;
   theme?: string;
   showInfo: boolean;
+  help?: { editing: boolean; pages: Record<string, string[]> }; // from the server: may help be edited, and which pages have a help file
   raw: any; // home.js receives this, as it does from SRA
 }
 
@@ -213,5 +214,12 @@ export const loadAdminConfig = async (): Promise<AdminConfig> => {
   const url = yamlUrlFor(window.location.pathname);
   const response = await fetch(url, { cache: "no-store" }); // always the current file: nothing to go stale
   if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
-  return parseAdminYaml(await response.text());
+  const config = parseAdminYaml(await response.text());
+  // known before the first page is drawn: a panel that appears later moves everything under the user's mouse
+  try {
+    const help = await fetch("/page_help", { cache: "no-store" });
+    const found = help.ok ? await help.json() : undefined;
+    if (found?.pages) config.help = found;
+  } catch { /* a project without this service */ }
+  return config;
 };

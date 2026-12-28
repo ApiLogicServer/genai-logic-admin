@@ -18,7 +18,7 @@ import type { Row } from "../data/dataProvider";
 import { isEmpty } from "../fields/kinds";
 import { RowGrid } from "../grid/RowGrid";
 import { CardsView } from "./CardsView";
-import { InfoButton, InfoText } from "./Info";
+import { HelpButton } from "../help/HelpPanel";
 import { TreeView } from "./TreeView";
 
 /** the grid's filter panel -> the same filter form that admin.yaml's menu_filters use */
@@ -124,9 +124,8 @@ const ListContent = ({ resource }: { resource: Resource }) => {
           {views.map((each) => <ToggleButton key={each} value={each} aria-label={VIEWS[each].label}>
             <Tooltip title={VIEWS[each].label}>{VIEWS[each].icon}</Tooltip></ToggleButton>)}
         </ToggleButtonGroup>}
-        <InfoButton html={resource.infoList} />
+        <HelpButton />
       </Stack>
-      <InfoText html={resource.infoList} />
       {list.error && <Typography color="error" sx={{ mb: 1 }}>{(list.error as Error).message}</Typography>}
       {view === "tree" ? <TreeView resource={resource} /> : view === "map" ? (
         <Suspense fallback={<LinearProgress />}><MapView resource={resource} filter={list.filterValues} /></Suspense>

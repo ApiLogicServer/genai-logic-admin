@@ -39,6 +39,8 @@ address for the project: `ADMIN_SERVER=http://localhost:5657 npm run dev`.
 - **Menu filters**: a menu item that opens a filtered list.
 - **Views**, offered when the yaml supports them: cards (an attribute of type `image`), a tree (a resource with children of its
   own kind), a map (an attribute named `Country`; drawn from data in the build, with no map service).
+- **Help and suggestions beside the page**, behind the (?) button. People edit help and suggest changes in the app; the project keeps them in
+  files (`ui/admin/help/<Table>.md`, `ui/admin/suggestions/<Table>.yaml`). Development only. `info_list` and `info_show` still work.
 - One page to read, edit and add a record; parent preview; column chooser and filters; dark mode; a warning before losing edits.
 - `admin.yaml` is read on every start and never cached, and logins are kept per project.
 
@@ -80,15 +82,38 @@ Set `readonly: true` on the attribute to prevent typing.
 
 ## Test
 
+**1. No server needed**
+
 ```bash
-npm test             # unit tests: the yaml, show_when, data
+npm test             # the yaml, show_when, data, Markdown
 npm run typecheck
-npx playwright test nw       # the nw tour, in Chrome
-npx playwright test states   # Keycloak and action buttons
 ```
 
-The Playwright tests change data. Run each on a **scratch copy** of its sample, on port 5656, serving this build: `samples/nw_sample` (in
-17.07.04 or earlier, add the `menu_filters` above to its Order), and `samples/data_modeling/basic_demo_states` (needs the Keycloak container; copy it again before each run).
+**2. The nw tour and the side panel, in Chrome.** Build, then start a fresh private copy of nw. Port 5656 must be free.
+
+```bash
+npm run build && e2e/start-nw.sh          # leave it running
+npx playwright test nw help               # in another terminal
+```
+
+**Start it again before each run:** the tests change data and files, and the script makes a new copy each time.
+
+**3. As in production** (help is shown, nothing can be changed)
+
+```bash
+EDIT=false e2e/start-nw.sh
+npx playwright test readonly
+```
+
+**4. Keycloak and action buttons.** On a fresh scratch copy of `samples/data_modeling/basic_demo_states`, on port 5656, with the Keycloak
+container running, and `APILOGICPROJECT_SRA` set to this repo's `build`.
+
+```bash
+npx playwright test states
+```
+
+**To try the app yourself,** use `e2e/start-nw.sh` too, and open http://localhost:5656 (`admin` or `s1`, password `p`). It takes the server side
+and nw's help from gold (`../ApiLogicServer-src`), so you see changes before a BLT. It needs a Manager with `samples/nw_sample`.
 
 ## Where things are
 

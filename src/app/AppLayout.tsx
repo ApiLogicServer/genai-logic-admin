@@ -7,6 +7,7 @@ import TableIcon from "@mui/icons-material/TableRowsOutlined";
 import { AppBar, Layout, Logout, Menu, TitlePortal, UserMenu, useStore } from "react-admin";
 import { useLocation } from "react-router-dom";
 import { useConfig } from "../config/context";
+import { HelpPanel } from "../help/HelpPanel";
 import { PreviewProvider } from "../pages/ParentPreview";
 import { DEFAULT_THEME, THEMES } from "./themes";
 
@@ -76,6 +77,8 @@ const AppMenu = () => {
 // minWidth: react-admin's layout is otherwise as wide as its content, so a wide grid pushes the buttons off screen
 export const AppLayout = ({ children }: { children?: ReactNode }) => (
   <Layout appBar={AppMenuBar} menu={AppMenu} sx={{ minWidth: 0, "& .RaLayout-content": { px: { xs: 1, sm: 3 }, minWidth: 0 } }}>
-    <PreviewProvider>{children}</PreviewProvider>
+    <PreviewProvider>
+      <Box sx={{ display: "flex", alignItems: "flex-start" }}><Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box><HelpPanel /></Box>
+    </PreviewProvider>
   </Layout>
 );

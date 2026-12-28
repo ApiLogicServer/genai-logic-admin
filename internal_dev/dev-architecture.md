@@ -38,6 +38,7 @@ No code is generated, and nothing is built per project. The app knows a project 
 | The version on the home page | `version` in `package.json`; `vite.config.ts` adds the commit and build date |
 | A field's type, input or display | `src/fields/`: `kinds.ts` decides the type |
 | Adding and changing rows in place | `src/grid/RowGrid.tsx`, used by lists and child tabs |
+| The help and suggestions panel | `src/help/`: `HelpPanel.tsx`, then `RichTextEditor.tsx`; the server side is `api/api_discovery/page_help.py` (gold: ApiLogicServer-src `prototypes/base`) |
 | List views (cards, tree, map) | `viewsOf` in `src/pages/ListPage.tsx`, then the view's own file |
 
 ## Decisions, and why
@@ -55,6 +56,12 @@ No code is generated, and nothing is built per project. The app knows a project 
 - **Types are learned** from the data when the yaml gives none, since generated files type only a few columns (`kinds.ts`).
 - **The map is drawn from data in the build:** no map service, key or internet connection. So it places rows by country, not by city.
 
+- **Help is Markdown, edited as rich text.** TipTap reads and writes Markdown directly, so nothing is converted through HTML. It drops what it does not
+  know (a table, an image), so a file it cannot keep whole is shown but not opened for editing (`keepsAll`).
+- **The app asks at the start which pages have a panel** (`/page_help`), before it draws one. When the panel appeared later, it moved the page under the
+  user's mouse, and clicks were lost.
+- **While someone writes in the panel, it stays on their page**, wherever they go in the app. So no "leave without saving?" is needed there.
+
 ## Traps
 
 - **`base: "/admin-app/"`** in `vite.config.ts` must match where `admin_loader.py` serves the build.
@@ -65,7 +72,9 @@ No code is generated, and nothing is built per project. The app knows a project 
 - **Multi-column keys** are joined with `_` (`KEY_DELIMITER`), and SAFRS cannot filter them by a list of ids, so `getMany` sends one request per row.
 - **Keycloak uses `responseMode: "query"`**, because the default puts its answer after `#`, where this app keeps its page address.
 - **Photos and nw's home page name `localhost:5656`** in the sample's own data, so run nw on that port.
-- **HTML from the yaml is trusted** (`info_list`, `info_show`, `home.js`), as in SRA: the project's developer writes it.
+- **HTML from the yaml is trusted** (`info_list`, `info_show`, `home.js`), as in SRA: the project's developer writes it. **Help files and suggestions are not:**
+  users write them, so show them only with `toHtml` in `src/help/markdown.ts`, which removes scripts.
+- **An open help panel narrows the grids**, so a grid may scroll sideways where it did not before (a browser test failed on that).
 
 ## Test
 
@@ -73,11 +82,14 @@ The commands are in the README, "Test". What each covers:
 
 | Test | Covers | Needs |
 |---|---|---|
-| `npm test` | the yaml, `show_when`, filters, values | nothing |
+| `npm test` | the yaml, `show_when`, filters, values, Markdown | nothing |
 | `npm run typecheck` | types | nothing |
-| `playwright test nw` | the nw tour, row editing, menu filters, cards, tree, map | a scratch copy of `nw_sample` on 5656, serving this build (in 17.07.04 or earlier, add `menu_filters` to its Order) |
+| `playwright test nw` | lists, row editing, menu filters, cards, tree, map | `e2e/start-nw.sh` |
+| `playwright test help` | the side panel, nw's help followed step by step, older projects, scripts in help text | `e2e/start-nw.sh`, started again for each run |
+| `playwright test readonly` | production: help is shown, nothing can be changed | `EDIT=false e2e/start-nw.sh` |
 | `playwright test states` | Keycloak login, action buttons | a fresh scratch copy of `basic_demo_states` on 5656, and the Keycloak container |
 
+- **What to look at by hand, and past results:** `genai-logic-admin-test.md`.
 - The Playwright tests run against `build/`, so run `npm run build` first.
 - To serve this build, start the scratch project with `APILOGICPROJECT_SRA=<this folder>/build`. Nothing installed changes.
 - The tours follow `sra-test-plan.md` (gold: `prototypes/manager/system/ApiLogicServer-Internal-Dev/`). Use it to compare with SRA.

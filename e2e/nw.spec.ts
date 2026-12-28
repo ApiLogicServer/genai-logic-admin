@@ -50,7 +50,7 @@ test("line items: add an Order and its lines in the grid, change one, and a rule
   await pick(page, editing(page), "Employee", "ful", /Fuller/);
   await editing(page).getByRole("button", { name: "Save" }).click();
   await expect(editing(page)).toHaveCount(0);
-  await page.locator(".MuiDataGrid-row").first().locator('[data-field="Id"]').click(); // the new row stays on top
+  await page.locator(".MuiDataGrid-row").first().locator('[data-field="OrderDate"]').click(); // the new row stays on top. With help open, the grid has scrolled past Id
   await expect(field(page, "Employee")).toHaveCount(0);
   await expect(field(page, "EmployeeId")).toContainText("Fuller");
   await expect(field(page, "CustomerId")).toContainText("Alfreds");
@@ -156,13 +156,14 @@ test("show_when: on a record, while typing on the form, and in a grid row", asyn
 
 test("menu filters open a filtered list; the plain item clears it", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("menuitem", { name: "Large Orders" }).click();
-  await expect(page.getByRole("heading", { name: "Large Orders" })).toBeVisible();
-  await expect(page.getByText("Amount Total > 5000")).toBeVisible();
-  await expect(page.getByText(/1.25 of \d\d$/)).toBeVisible();
+  await page.getByRole("menuitem", { name: "Orders not Shipped" }).click();
+  await expect(page.getByRole("heading", { name: "Orders not Shipped" })).toBeVisible();
+  await expect(page.getByText("Shipped Date is empty")).toBeVisible();
+  await expect(page.locator(".MuiDataGrid-row")).not.toHaveCount(0);
+  await expect(page.getByText(/of 8\d\d/)).toHaveCount(0); // not all the Orders
   await page.getByRole("menuitem", { name: "Order", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Order", exact: true })).toBeVisible();
-  await expect(page.getByText("Amount Total > 5000")).toHaveCount(0);
+  await expect(page.getByText("Shipped Date is empty")).toHaveCount(0);
   await expect(page.getByText(/of 8\d\d/)).toBeVisible();
 });
 

@@ -17,6 +17,8 @@ export interface AdminDataProvider extends DataProvider {
   lookup: (resource: string, text: string) => Promise<Row[]>;
   /** call a server method on a row (@jsonapi_rpc): POST /api/Order/1/submit */
   execute: (resource: string, id: string, method: string) => Promise<unknown>;
+  /** call one of the project's own services, outside the API: /page_help/Order */
+  service: (method: string, path: string, body?: unknown) => Promise<unknown>;
 }
 
 /** the message a user should see. For a rule, the server puts it in the first error's title. */
@@ -55,9 +57,9 @@ export const createDataProvider = (config: AdminConfig, getToken: GetToken): Adm
     return resource;
   };
 
-  const request = async (path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}) => {
+  const request = async (path: string, options: { method?: string; body?: unknown; signal?: AbortSignal; root?: string } = {}) => {
     const token = await getToken();
-    const response = await fetch(`${config.apiRoot}/${path}`, {
+    const response = await fetch(`${options.root ?? config.apiRoot}/${path}`, {
       method: options.method ?? "GET",
       signal: options.signal,
       headers: {
@@ -199,6 +201,7 @@ export const createDataProvider = (config: AdminConfig, getToken: GetToken): Adm
 
     execute: (name: string, id: string, method: string) =>
       request(`${url(name, id)}/${encodeURIComponent(method)}`, { method: "POST", body: {} }),
+    service: (method: string, path: string, body?: unknown) => request(path.replace(/^\//, ""), { method, body, root: "" }),
   };
   return provider as unknown as AdminDataProvider;
 };
