@@ -24,6 +24,8 @@ rm -rf "$copy"; mkdir -p "$copy/logs"; touch "$copy/.gla_test_copy"
 rsync -a --exclude venv --exclude __pycache__ --exclude 'logs/*' --exclude .git "$manager/samples/nw_sample/" "$copy/"
 cp "$gold/base/api/api_discovery/page_help.py" "$copy/api/api_discovery/"
 cp "$gold/base/ui/admin/admin_loader.py" "$copy/ui/admin/"
+cp "$gold/base/api/system/rule_notes.py" "$copy/api/system/"
+cp -R "$gold/nw/logic/"* "$copy/logic/"                      # nw's rules
 rm -rf "$copy/ui/admin/help" "$copy/ui/admin/suggestions"; mkdir -p "$copy/ui/admin/help"
 cp "$gold/base/ui/admin/help/"* "$copy/ui/admin/help/"
 cp -R "$gold/nw/ui/admin/"* "$copy/ui/admin/"

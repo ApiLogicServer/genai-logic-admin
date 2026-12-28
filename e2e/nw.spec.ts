@@ -31,6 +31,13 @@ test("login: a wrong password is refused; then the home page has the dashboard",
   await expect(page.frameLocator("#iframeTargetDashboard").frameLocator("iframe >> nth=0").locator("canvas").first()).toBeVisible();
 });
 
+test("the user menu, on any page, shows the app's version", async ({ page }) => {
+  await open(page, "/Customer");
+  await page.getByRole("button", { name: /profile|admin/i }).click();
+  await expect(page.locator(".app-version-menu")).toHaveText(/Admin App \(gla\) \d+\.\d+\.\d+.*Built \d{4}-\d\d-\d\d/);
+  await page.screenshot({ path: "test-results/version-menu.png", animations: "disabled", clip: { x: 1000, y: 0, width: 400, height: 320 } });
+});
+
 test("list: search, sort, pages", async ({ page }) => {
   await open(page, "/Customer");
   await expect(page.getByText(/1.25 of 95/)).toBeVisible();
@@ -238,3 +245,46 @@ for (const [path, button] of [["/Employee", "Cards"], ["/Customer", "Map"], ["/O
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1200);
   });
 }
+
+test("derived columns say which rule derives them, and sums are hidden while adding", async ({ page }) => {
+  await open(page, "/Customer/ALFKI/show");
+  const balance = page.getByLabel("derived as sum(Order.AmountTotal where ShippedDate is None and Ready == True)");
+  await expect(balance.first()).toBeVisible();
+  await expect(page.getByLabel("derived as count(Order)").first()).toBeVisible();
+  await expect(page.getByLabel("Balance may not exceed this value").first()).toBeVisible(); // written by hand, in admin.yaml
+  await page.goto("/admin-app/index.html#/Customer/create");
+  await expect(page.getByLabel(/Company Name/).first()).toBeVisible();
+  await expect(page.getByLabel("Credit Limit", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Balance", { exact: true })).toHaveCount(0);
+});
+
+test("a rule for one type decides when its field is shown, and is enforced", async ({ page }) => {
+  const dues = page.getByLabel("Dues", { exact: true });
+  await open(page, "/Employee/6/show"); // Suyama, Commissioned
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(page.getByLabel("Employee Type", { exact: true })).toHaveValue("Commissioned");
+  await expect(dues).toHaveCount(0);
+  await page.getByLabel("Employee Type", { exact: true }).fill("Hourly");
+  await expect(dues).toBeVisible();
+  await page.goto("/admin-app/index.html#/Employee/10/show"); // Steele, Hourly
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(dues).not.toHaveValue("");
+  await page.getByLabel("Employee Type", { exact: true }).fill("Commissioned");
+  await expect(dues).toBeVisible(); // it has a value that is not allowed, so it is not hidden
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/Only Hourly employees have a Union and Dues/).first()).toBeVisible();
+});
+
+test("what a rule or the database sets cannot be typed in, and is hidden while adding", async ({ page }) => {
+  const input = (label: string) => page.getByLabel(label, { exact: true });
+  await open(page, "/Customer/ALFKI/show");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(input("Credit Limit")).toBeEditable();
+  await expect(page.getByRole("textbox", { name: "Balance", exact: true })).toHaveCount(0);
+  await expect(page.getByText("Balance", { exact: true }).first()).toBeVisible(); // shown, as text
+  await page.goto("/admin-app/index.html#/Customer/create");
+  await expect(input("Id")).toBeEditable(); // a Customer's Id is text, which people enter
+  await page.goto("/admin-app/index.html#/OrderDetail/create");
+  await expect(input("Quantity")).toBeEditable();
+  for (const each of ["Id", "Unit Price", "Amount", "Shipped Date"]) await expect(input(each)).toHaveCount(0);
+});

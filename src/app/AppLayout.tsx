@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Box, Dialog, DialogContent, DialogTitle, Divider, ListItemIcon, ListItemText, MenuItem, TextField } from "@mui/material";
+import { Box, Dialog, DialogContent, DialogTitle, Divider, ListItemIcon, ListItemText, MenuItem, TextField, Typography } from "@mui/material";
 import FilterIcon from "@mui/icons-material/FilterAlt";
 import HomeIcon from "@mui/icons-material/HomeOutlined";
 import PaletteIcon from "@mui/icons-material/PaletteOutlined";
@@ -10,6 +10,7 @@ import { useConfig } from "../config/context";
 import { HelpPanel } from "../help/HelpPanel";
 import { PreviewProvider } from "../pages/ParentPreview";
 import { DEFAULT_THEME, THEMES } from "./themes";
+import { APP_INFO } from "./version";
 
 export const THEME_KEY = "colorTheme"; // the user's own choice; "" follows the project
 
@@ -38,6 +39,10 @@ const AppMenuBar = () => {
       <MenuItem onClick={() => setOpen(true)}><ListItemIcon><PaletteIcon fontSize="small" /></ListItemIcon><ListItemText>UI Settings</ListItemText></MenuItem>
       {authentication && <Divider />}
       {authentication && <Logout />}
+      <Divider />
+      <Typography component="li" role="note" variant="caption" className="app-version-menu" sx={{ display: "block", px: 2, py: 0.5, color: "text.secondary" }}>
+        Admin App (gla) {APP_INFO.version}<br />{APP_INFO.commit && <>{APP_INFO.commit}<br /></>}Built {APP_INFO.built}
+      </Typography>
     </UserMenu>}>
       <TitlePortal /><Box sx={{ flex: 1 }} />
     </AppBar>

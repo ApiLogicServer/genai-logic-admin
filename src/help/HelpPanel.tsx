@@ -54,10 +54,10 @@ const Help = ({ target, help, onWriting }: { target: Target; help?: PageHelp | n
       }} />
   </Suspense>;
   return <>
+    {help?.can_edit && <Button size="small" variant="outlined" startIcon={<EditIcon />} sx={{ mb: 1.5 }} onClick={() => { setWriting(help); onWriting(true); }}>
+      {html || markdown ? "Edit help" : "Write help"}</Button>}
     {html ? <RichText html={html} /> : markdown ? <RichText markdown={markdown} />
       : <Typography variant="body2" color="textSecondary">There is no help for this page yet.</Typography>}
-    {help?.can_edit && <Button size="small" startIcon={<EditIcon />} sx={{ mt: 1.5 }} onClick={() => { setWriting(help); onWriting(true); }}>
-      {html || markdown ? "Edit help" : "Write help"}</Button>}
   </>;
 };
 

@@ -46,7 +46,7 @@ address for the project: `ADMIN_SERVER=http://localhost:5657 npm run dev`.
 
 ## Version
 
-The home page shows it, at the top right: the version, the commit it was built from, and the build date. To change the version, run
+The user menu (the face icon, upper right) shows it on every page, and so does the home page: the version, the commit it was built from, and the build date. To change the version, run
 `npm version <new version> --no-git-tag-version`, commit, then build. A build from uncommitted source says so.
 
 ## admin.yaml: two optional additions
