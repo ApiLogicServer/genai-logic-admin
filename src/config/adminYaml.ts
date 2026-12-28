@@ -38,7 +38,7 @@ export interface Resource {
   userKey: string;
   hidden: boolean;
   attributes: Attribute[];
-  image?: string; // its first image attribute: the list can show cards
+  image?: string; // its first image attribute: the picture on its cards
   tree?: Relationship; // its children of the same resource (a Department's Departments): the list can show a tree
   place?: { country: string; city?: string }; // where its rows are: the list can show a map
   children: Relationship[]; // to-many: the tabs on a record page

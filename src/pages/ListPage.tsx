@@ -92,14 +92,14 @@ const ExportButton = ({ resource }: { resource: Resource }) => {
   return <Tooltip title="Export to CSV"><span><IconButton aria-label="Export" disabled={busy} onClick={run}><DownloadIcon /></IconButton></span></Tooltip>;
 };
 
-/** the views a resource supports, from its admin.yaml alone: an image, children of its own kind, a country */
+/** the views of a resource, from its admin.yaml alone: always list and cards; a tree if it has children of its own kind, a map if it has a country */
 type View = "list" | "cards" | "tree" | "map";
 const VIEWS: Record<View, { label: string; icon: ReactElement }> = {
   list: { label: "List", icon: <ListIcon fontSize="small" /> }, cards: { label: "Cards", icon: <CardsIcon fontSize="small" /> },
   tree: { label: "Tree", icon: <TreeIcon fontSize="small" /> }, map: { label: "Map", icon: <MapIcon fontSize="small" /> },
 };
 const viewsOf = (resource: Resource): View[] =>
-  ["list", ...(resource.image ? ["cards"] : []), ...(resource.tree ? ["tree"] : []), ...(resource.place ? ["map"] : [])] as View[];
+  ["list", "cards", ...(resource.tree ? ["tree"] : []), ...(resource.place ? ["map"] : [])] as View[];
 const MapView = lazy(() => import("./MapView"));
 
 const ListContent = ({ resource }: { resource: Resource }) => {
@@ -120,10 +120,10 @@ const ListContent = ({ resource }: { resource: Resource }) => {
         <Typography variant="h5" component="h1" sx={{ fontWeight: 600 }}>{menuFilter?.label ?? resource.label}</Typography>
         <Typography color="textSecondary">{list.isPending ? "" : list.total}</Typography>
         <Box sx={{ flex: 1 }} />
-        {views.length > 1 && <ToggleButtonGroup exclusive size="small" value={view} onChange={(_, next) => next && setView(next)} aria-label="View">
+        <ToggleButtonGroup exclusive size="small" value={view} onChange={(_, next) => next && setView(next)} aria-label="View">
           {views.map((each) => <ToggleButton key={each} value={each} aria-label={VIEWS[each].label}>
             <Tooltip title={VIEWS[each].label}>{VIEWS[each].icon}</Tooltip></ToggleButton>)}
-        </ToggleButtonGroup>}
+        </ToggleButtonGroup>
         <HelpButton />
       </Stack>
       {list.error && <Typography color="error" sx={{ mb: 1 }}>{(list.error as Error).message}</Typography>}

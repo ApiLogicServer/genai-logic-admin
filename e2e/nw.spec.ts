@@ -242,6 +242,16 @@ test("cards: Employees, with photos", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Suyama" })).toBeVisible();
 });
 
+test("cards: a table with no picture shows its name and first values, parents by name", async ({ page }) => {
+  await open(page, "/Order");
+  await page.getByRole("button", { name: "Cards" }).click();
+  const card = page.locator("[data-card]").first();
+  await expect(card).toContainText(/Employee: [A-Z][a-z]+/); // the parent's name, not its key
+  await expect(card.locator("img, .MuiAvatar-root")).toHaveCount(0);
+  await card.getByRole("button").click();
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+});
+
 test("tree: Departments, with the chosen one's tabs", async ({ page }) => {
   await open(page, "/Department");
   await page.getByRole("button", { name: "Tree" }).click();

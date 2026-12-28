@@ -37,7 +37,7 @@ address for the project: `ADMIN_SERVER=http://localhost:5657 npm run dev`.
 - **Rows are added and changed in the grid**, on lists and on a record's child tabs, with lookups. One save per row. **Save and open** also opens the new row, if it has others below it.
   If a rule refuses a row, that row stays open with the rule's message. `Add` opens the full form when a required field is not a column.
 - **Menu filters**: a menu item that opens a filtered list.
-- **Views**, offered when the yaml supports them: cards (an attribute of type `image`), a tree (a resource with children of its
+- **Views**: every list is also offered as cards (with the picture, if there is an attribute of type `image`). When the yaml supports them, a tree (a resource with children of its
   own kind), a map (an attribute named `Country`; drawn from data in the build, with no map service).
 - **Help and suggestions beside the page**, behind the (?) button. People edit help and suggest changes in the app; the project keeps them in
   files (`ui/admin/help/<Table>.md`, `ui/admin/suggestions/<Table>.yaml`). Development only. `info_list` and `info_show` still work.

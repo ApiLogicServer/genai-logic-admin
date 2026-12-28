@@ -51,7 +51,7 @@ No code is generated, and nothing is built per project. The app knows a project 
   hiding data silently would be worse.
 - **Nothing about a project is cached.** SRA's cached `admin.yaml` cost hours when two projects shared `localhost:5656`. Here the browser
   keeps only the user's choices (theme, view), and logins under a key that names the project.
-- **Views come from the yaml alone**: cards need an attribute of type `image`, a tree needs children of the same resource, a map needs an attribute named
+- **Views come from the yaml alone**: every resource has a list and cards (an attribute of type `image` is the picture), a tree needs children of the same resource, a map needs an attribute named
   `Country` on a resource with no parents.
 - **Types are learned** from the data when the yaml gives none, since generated files type only a few columns (`kinds.ts`).
 - **The map is drawn from data in the build:** no map service, key or internet connection. So it places rows by country, not by city.

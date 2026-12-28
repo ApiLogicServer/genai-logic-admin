@@ -73,20 +73,6 @@ After the fix: 23 unit tests, the type check and all 18 nw browser tests pass.
 
 - Derived fields (Balance, Amount Total) look editable on the edit form. `readonly: true` in `admin.yaml` prevents it.
 
-## Suggested: cards without an image (not built)
-
-Today a list offers cards only when the resource has an attribute of type `image`. Suggest an optional `cards: true` in
-`admin.yaml`, for resources that read well as a contact list (Customer, Supplier), with initials in place of the photo:
-
-```yaml
-  Customer:
-    cards: true
-```
-
-- **Not automatic:** without a photo, a card takes more room than a grid row, and has no column sorting or editing in place.
-  On a table like Order Detail it would only get in the way.
-- **Default unchanged:** an image attribute still offers cards, with no setting.
-
 ## Not tested
 
 - By hand: adding and deleting rows, the color theme, the map (the nw browser tests cover these)
