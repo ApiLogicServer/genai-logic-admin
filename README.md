@@ -34,8 +34,8 @@ address for the project: `ADMIN_SERVER=http://localhost:5657 npm run dev`.
 
 ## What is new
 
-- **Rows are added and changed in the grid**, on lists and on a record's child tabs, with lookups. One save per row. If a
-  rule refuses it, the row stays open with the rule's message. `Add` opens the full form when a required field is not a column.
+- **Rows are added and changed in the grid**, on lists and on a record's child tabs, with lookups. One save per row. **Save and open** also opens the new row, if it has others below it.
+  If a rule refuses a row, that row stays open with the rule's message. `Add` opens the full form when a required field is not a column.
 - **Menu filters**: a menu item that opens a filtered list.
 - **Views**, offered when the yaml supports them: cards (an attribute of type `image`), a tree (a resource with children of its
   own kind), a map (an attribute named `Country`; drawn from data in the build, with no map service).

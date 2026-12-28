@@ -18,6 +18,14 @@ const showPanel = async (page: Page) => {
   await expect(panel(page)).toBeVisible();
 };
 
+test("the panel opens by itself only where there is help", async ({ page }) => {
+  await open(page, "/Region");
+  await expect(page.getByRole("button", { name: "Info", exact: true })).toBeVisible();
+  await expect(panel(page)).toHaveCount(0);
+  await page.goto("/admin-app/index.html#/Customer");
+  await expect(panel(page)).toContainText("Northwind");
+});
+
 test("write help: bold, italic, bullets, a link; it is saved, and shown to others", async ({ page }) => {
   await open(page, "/Shipper");
   await showPanel(page);
@@ -156,9 +164,8 @@ test("nw's help, followed: add an Order, make it Ready, and the balance rises", 
   await says(page, "Press Add Order. The Customer is already filled in");
   await page.getByRole("button", { name: "Add Order", exact: true }).click();
   await pick(page, "Employee", "ful", /Fuller/);
-  await editing(page).getByRole("button", { name: "Save" }).click();
-  await expect(editing(page)).toHaveCount(0);
-  await page.locator(".MuiDataGrid-row").first().locator('[data-field="OrderDate"]').click();
+  await says(page, "press Save and open");
+  await editing(page).getByRole("button", { name: "Save and open" }).click();
   await expect(field(page, "OrderDate")).toContainText(/\d{4}/);
   await expect(field(page, "CustomerId")).toContainText("Alfreds");
   await says(page, "Related names, not numbers"); // the panel followed to the Order's own help

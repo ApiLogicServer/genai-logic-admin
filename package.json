@@ -1,6 +1,6 @@
 {
   "name": "genai-logic-admin",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Admin App for GenAI-Logic: a multi-table app built at run time from admin.yaml",
   "type": "module",

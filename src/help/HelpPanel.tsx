@@ -21,7 +21,7 @@ const STATUS_COLORS: Record<string, "default" | "info" | "success" | "warning"> 
 /** the (?) button on a page */
 export const HelpButton = () => {
   const target = useTarget();
-  const [open, setOpen] = usePanelOpen();
+  const [open, setOpen] = usePanelOpen(target);
   if (!useHasPanel(target)) return null;
   return <Tooltip title={open ? "Hide help" : "Show help"}>
     <IconButton aria-label="Info" color={open ? "primary" : "default"} onClick={() => setOpen(!open)}><HelpIcon /></IconButton>
@@ -117,10 +117,10 @@ const SuggestionList = ({ target, onWriting }: { target: Target; onWriting: (wri
 
 export const HelpPanel = () => {
   const here = useTarget();
-  const [open, setOpen] = usePanelOpen();
   const [tab, setTab] = useState<"help" | "suggestions">("help");
   const [writingAbout, setWritingAbout] = useState<Target>();
   const target = writingAbout ?? here;
+  const [open, setOpen] = usePanelOpen(target);
   const { data: help, isLoading } = usePageHelp(target);
   const hasPanel = useHasPanel(target);
   const editing = !!useConfig().help?.editing;

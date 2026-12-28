@@ -3,8 +3,8 @@
   one save per row is one transaction, so the rules see all its columns together. If a rule refuses the row, the row
   stays open with what was typed, and the rule's message is shown above the grid.
 */
-import { useMemo, useState, type ReactNode } from "react";
-import { Alert, Box, IconButton, Stack, Tooltip } from "@mui/material";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Alert, Box, Button, IconButton, Stack, Tooltip } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import EditIcon from "@mui/icons-material/EditOutlined";
@@ -74,6 +74,7 @@ export const RowGrid = (props: RowGridProps) => {
   const [modes, setModes] = useState<GridRowModesModel>({});
   const [error, setError] = useState<string>();
   const [deleting, setDeleting] = useState<Row>();
+  const openAfterSave = useRef<string>(undefined); // the new row being saved with "Save and open"
 
   // re-read with the rest, since later changes can alter them
   const { data: reread = [] } = useGetMany(resource.name, { ids: justAdded.map((row) => row.id) }, { enabled: justAdded.length > 0 });
@@ -88,6 +89,10 @@ export const RowGrid = (props: RowGridProps) => {
   // a row can be added here only if every required field is a column; otherwise Add opens the form
   const canAddRow = resource.canCreate && attributes.every((each) =>
     !each.required || first.has(each.name) || !isShown(each.showWhen, {}, true));
+
+  // a row with others below it (an Order and its Items) can be saved and opened in one step, ready to add them
+  const canOpen = resource.children.length > 0;
+  const adding = drafts.length > 0;
 
   const setMode = (id: string, mode: GridRowModes, more = {}) => setModes((all) => ({ ...all, [id]: { mode, ...more } as any }));
   const dropDraft = (id: string) => setDrafts((all) => all.filter((row) => row.id !== id));
@@ -106,6 +111,8 @@ export const RowGrid = (props: RowGridProps) => {
 
   const save = async (edited: Row, before: Row): Promise<Row> => {
     const inserting = isNew(before);
+    const thenOpen = openAfterSave.current === before.id;
+    openAfterSave.current = undefined;
     const values: Record<string, unknown> = {};
     for (const each of attributes) values[each.name] = toServer(kindOf(resource.name, each), edited[each.name]);
     const missing = attributes.filter((each) => each.required && isEmpty(values[each.name]) && isShown(each.showWhen, edited, inserting));
@@ -118,6 +125,7 @@ export const RowGrid = (props: RowGridProps) => {
       dropDraft(before.id);
       notify(`${resource.label} added`, { type: "success" });
       refresh(); // this grid, and the parent's sums and counts
+      if (thenOpen) navigate(recordPath(resource.name, created.id));
       return edited;
     }
     if (!Object.keys(changes(values, before)).length) return before;
@@ -155,7 +163,7 @@ export const RowGrid = (props: RowGridProps) => {
     };
   });
   columns.push({
-    field: ACTIONS, headerName: "", width: 92, sortable: false, filterable: false, hideable: false, disableColumnMenu: true, align: "right",
+    field: ACTIONS, headerName: "", width: canOpen && adding ? 224 : 92, sortable: false, filterable: false, hideable: false, disableColumnMenu: true, align: "right",
     renderCell: ({ row }) => {
       const id = String(row.id);
       const button = (label: string, icon: ReactNode, onClick: () => void, color?: "primary") => (
@@ -163,6 +171,8 @@ export const RowGrid = (props: RowGridProps) => {
           onClick={(event) => { event.stopPropagation(); onClick(); }}>{icon}</IconButton></Tooltip>);
       if (modes[id]?.mode === GridRowModes.Edit) {
         return <>
+          {canOpen && isNew(row) && <Button size="small" variant="contained" sx={{ mr: 0.5, whiteSpace: "nowrap" }}
+            onClick={(event) => { event.stopPropagation(); openAfterSave.current = id; setMode(id, GridRowModes.View); }}>Save and open</Button>}
           {button("Save", <SaveIcon fontSize="small" />, () => setMode(id, GridRowModes.View), "primary")}
           {button("Cancel", <CloseIcon fontSize="small" />, () => cancel(id))}
         </>;
@@ -205,7 +215,7 @@ export const RowGrid = (props: RowGridProps) => {
           sortModel={sortModel}
           onSortModelChange={([model]) => props.onSort(model?.field ?? resource.sort.field, model?.sort === "desc" ? "DESC" : "ASC")}
           disableColumnFilter={!props.onFilter} onFilterModelChange={props.onFilter}
-          disableRowSelectionOnClick rowHeight={46} columnHeaderHeight={44}
+          columnBufferPx={4000} disableRowSelectionOnClick rowHeight={46} columnHeaderHeight={44}
           hideFooter={total <= perPage && perPage <= 25 && page === 1}
           localeText={{ noRowsLabel: `No ${resource.label} rows` }}
           sx={{
@@ -213,6 +223,10 @@ export const RowGrid = (props: RowGridProps) => {
             "& .MuiDataGrid-row": { cursor: "pointer" },
             "& .MuiDataGrid-row--editing": { cursor: "default", boxShadow: "none", bgcolor: "action.hover" },
             "& .MuiDataGrid-row--editing .MuiDataGrid-cell": { bgcolor: "transparent" },
+            // the open row's buttons stay in view, however wide the grid
+            [`& .MuiDataGrid-row--editing .MuiDataGrid-cell[data-field="${ACTIONS}"]`]: {
+              position: "sticky", right: 0, zIndex: 3, bgcolor: "background.paper", boxShadow: "-6px 0 6px -6px rgba(0,0,0,.35)",
+            },
             "& .MuiDataGrid-cell--editing": { p: 0, boxShadow: "none !important", outline: "none !important", display: "flex", alignItems: "center" },
             "& .row-buttons": { opacity: 0.45 }, "& .MuiDataGrid-row:hover .row-buttons, & .row-buttons:focus-within": { opacity: 1 },
             "& .MuiDataGrid-columnHeaderTitle": { fontWeight: 600 },

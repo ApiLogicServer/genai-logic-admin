@@ -29,7 +29,13 @@ export const useTarget = (): Target | undefined => {
   return resource && { resource, page: rest ? "record" : "list" };
 };
 
-export const usePanelOpen = () => useStore<boolean>("showInfo", useConfig().showInfo);
+/** is the panel open? Until someone opens or closes it, it opens by itself only where there is help to read */
+export const usePanelOpen = (target?: Target): [boolean, (open: boolean) => void] => {
+  const { showInfo, help } = useConfig();
+  const [chosen, choose] = useStore<boolean | undefined>("showInfo", undefined);
+  const hasHelp = !!target && !!(help?.pages[target.resource.name]?.includes(target.page) || yamlHelp(target));
+  return [chosen ?? (showInfo && hasHelp), choose];
+};
 
 export const helpKey = (target?: Target) => ["page_help", target?.resource.name];
 export const suggestionsKey = (target?: Target) => ["page_suggestions", target?.resource.name];

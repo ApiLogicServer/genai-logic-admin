@@ -55,7 +55,7 @@ test("line items: add an Order and its lines in the grid, change one, and a rule
   await open(page, "/Customer/ALFKI/show");
   await page.getByRole("button", { name: "Add Order", exact: true }).click();
   await pick(page, editing(page), "Employee", "ful", /Fuller/);
-  await editing(page).getByRole("button", { name: "Save" }).click();
+  await editing(page).getByRole("button", { name: "Save", exact: true }).click(); // the checkmark: stay here
   await expect(editing(page)).toHaveCount(0);
   await page.locator(".MuiDataGrid-row").first().locator('[data-field="OrderDate"]').click(); // the new row stays on top. With help open, the grid has scrolled past Id
   await expect(field(page, "Employee")).toHaveCount(0);
@@ -106,6 +106,29 @@ test("line items: add an Order and its lines in the grid, change one, and a rule
   await line.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(field(page, "AmountTotal")).toContainText("36.00");
+});
+
+test("save and open: offered only when the row has others below it, and a refused row stays here", async ({ page }) => {
+  await open(page, "/Customer/ANATR/show");
+  await page.getByRole("button", { name: "Add Order", exact: true }).click();
+  const saveAndOpen = editing(page).getByRole("button", { name: "Save and open" });
+  await page.mouse.wheel(0, 400);
+  await expect(saveAndOpen).toBeInViewport({ ratio: 1 }); // with no scrolling to the right, though the help panel is open
+  await expect(editing(page).getByRole("button", { name: "Save", exact: true })).toBeInViewport({ ratio: 1 });
+  await saveAndOpen.click();
+  await expect(page.getByRole("alert").first()).toBeVisible(); // Employee is needed
+  await expect(editing(page)).toHaveCount(1);
+  await expect(page).toHaveURL(/Customer\/ANATR/);
+  await pick(page, editing(page), "Employee", "ful", /Fuller/);
+  await editing(page).screenshot({ path: "test-results/save-and-open.png", animations: "disabled" });
+  await saveAndOpen.click();
+  await expect(page).toHaveURL(/Order\/\d+\/show/);
+  await page.getByRole("button", { name: "Add Order Detail", exact: true }).click(); // ready for its lines, which have nothing below them
+  await expect(editing(page).getByRole("button", { name: "Save", exact: true })).toBeVisible();
+  await expect(editing(page).getByRole("button", { name: "Save and open" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await expect(page).toHaveURL(/Customer\/ANATR/);
 });
 
 test("a required field is asked for, and the row stays open", async ({ page }) => {
