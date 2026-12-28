@@ -13,26 +13,40 @@ const DECLARED: Record<string, Kind> = {
   datetime: "datetime", timestamp: "datetime", password: "password", image: "image", link: "link", url: "link",
 };
 
-const learned = new Map<string, Kind>();
+/** "address": a web address that may or may not be an image. It is shown as text, unless others in the column are images */
+type Learned = Kind | "address";
+const learned = new Map<string, Learned>();
 
-const kindOfValue = (value: unknown): Kind => {
+/** an address this page can load: a name such as "davolio.jpg" is not enough */
+const IMAGE = /^(data:image\/|(https?:\/\/|\/)[^\s?#]*\.(jpe?g|png|gif|svg|webp)([?#]\S*)?$)/i;
+
+const ADDRESS = /^(https?:\/\/|\/)\S+$/i;
+
+const kindOfValue = (value: unknown): Learned => {
   if (typeof value === "number") return "number";
   if (typeof value === "boolean") return "boolean";
   if (typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value)) return "date";
   if (typeof value === "string" && /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/.test(value)) return "datetime";
+  if (typeof value === "string" && IMAGE.test(value)) return "image";
+  if (typeof value === "string" && ADDRESS.test(value)) return "address";
   return "text";
 };
+
+const both = (one: Learned, other: Learned): Learned => one === other ? one
+  : [one, other].every((each) => each === "image" || each === "address") ? "image" : "text";
 
 export const observe = (resource: string, attributes: Record<string, unknown> = {}) => {
   for (const [name, value] of Object.entries(attributes)) {
     if (value === null || value === undefined || value === "") continue;
     const key = `${resource}.${name}`, kind = kindOfValue(value), before = learned.get(key);
-    learned.set(key, before && before !== kind ? "text" : kind);
+    learned.set(key, before ? both(before, kind) : kind);
   }
 };
 
-export const kindOf = (resource: string, attribute: Attribute): Kind =>
-  (attribute.type && DECLARED[attribute.type]) || learned.get(`${resource}.${attribute.name}`) || "text";
+export const kindOf = (resource: string, attribute: Attribute): Kind => {
+  const found = learned.get(`${resource}.${attribute.name}`) ?? "text";
+  return (attribute.type && DECLARED[attribute.type]) || (found === "address" ? "text" : found);
+};
 
 export const isNumeric = (kind: Kind) => kind === "number" || kind === "decimal";
 export const isEmpty = (value: unknown) => value === null || value === undefined || value === "";

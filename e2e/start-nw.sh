@@ -7,14 +7,16 @@
 # yaml and help from gold (../ApiLogicServer-src), so gold is tested before a BLT. Ctrl+C stops it. samples/ is never changed.
 #
 #   EDIT=false e2e/start-nw.sh              as in production: help is shown, nothing can be changed
+#   PORT=5668 e2e/start-nw.sh              when 5656 is in use; then ADMIN_SERVER=http://localhost:5668 npx playwright test ...
 #   MANAGER=<path> SCRATCH=<path>           other places for the Manager, and for the copy
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 manager="${MANAGER:-$here/../../build_and_test/genai-logic}"
 gold="$here/../ApiLogicServer-src/api_logic_server_cli/prototypes"
+port="${PORT:-5656}"
 copy="${SCRATCH:-${TMPDIR:-/tmp}}/gla_nw_copy"
 
-if lsof -nP -iTCP:5656 -sTCP:LISTEN >/dev/null 2>&1; then echo "Port 5656 is in use: stop that server first"; exit 1; fi
+if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then echo "Port $port is in use: stop that server first, or set PORT"; exit 1; fi
 [ -f "$here/build/index.html" ] || { echo "No build: run npm run build first"; exit 1; }
 [ -d "$manager/samples/nw_sample" ] || { echo "No samples/nw_sample in $manager: set MANAGER"; exit 1; }
 
@@ -32,10 +34,13 @@ rm -rf "$copy/ui/admin/help" "$copy/ui/admin/suggestions"; mkdir -p "$copy/ui/ad
 cp "$gold/base/ui/admin/help/"* "$copy/ui/admin/help/"
 cp -R "$gold/nw/ui/admin/"* "$copy/ui/admin/"
 cd "$copy"
+if [ "$port" != 5656 ]; then   # nw's photos are at http://localhost:5656
+  sqlite3 database/db.sqlite "update Employee set PhotoPath = replace(PhotoPath, ':5656', ':$port')"
+fi
 git init -q . && git add -A && git -c user.name=test -c user.email=test@localhost commit -qm "as created"   # the panel counts files not committed
 
 [ -f "$manager/venv/bin/activate" ] && source "$manager/venv/bin/activate"
 echo "The copy is $copy"
-echo "Open http://localhost:5656 (admin or s1, password p)"
+echo "Open http://localhost:$port (admin or s1, password p)"
 export APILOGICPROJECT_ADMIN_EDIT="${EDIT:-true}" APILOGICPROJECT_SRA="$here/build"
-exec python api_logic_server_run.py > logs/server.log 2>&1
+exec python api_logic_server_run.py --port="$port" --swagger_port="$port" > logs/server.log 2>&1

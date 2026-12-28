@@ -242,6 +242,18 @@ test("cards: Employees, with photos", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Suyama" })).toBeVisible();
 });
 
+test("cards: an image is found from its values, when the yaml does not say so", async ({ page }) => {
+  await page.route("**/ui/admin/admin.yaml*", async (route) => {
+    const response = await route.fetch();
+    const yaml = await response.text();
+    expect(yaml).toContain("type: image");
+    await route.fulfill({ response, body: yaml.replaceAll("type: image", "") });
+  });
+  await open(page, "/Employee");
+  await page.getByRole("button", { name: "Cards" }).click();
+  await expect(page.locator("[data-card]").first().locator("img")).toBeVisible();
+});
+
 test("cards: a table with no picture shows its name and first values, parents by name", async ({ page }) => {
   await open(page, "/Order");
   await page.getByRole("button", { name: "Cards" }).click();
