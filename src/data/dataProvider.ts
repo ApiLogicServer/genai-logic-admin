@@ -132,11 +132,12 @@ export const createDataProvider = (config: AdminConfig, getToken: GetToken): Adm
     return row;
   };
 
-  const write = async (name: string, attributes: Record<string, any>, id?: unknown): Promise<Row> => {
+  const write = async (name: string, attributes: Record<string, any>, id?: unknown, typedId?: unknown): Promise<Row> => {
     const resource = resourceOf(name);
+    const rowId = id ?? typedId; // adding: a key you typed goes here, or the server makes one up
     const json = await request(url(name, id), {
       method: id === undefined ? "POST" : "PATCH",
-      body: { data: { type: resource.type, ...(id === undefined ? {} : { id: String(id) }), attributes } },
+      body: { data: { type: resource.type, ...(rowId == null || rowId === "" ? {} : { id: String(rowId) }), attributes } },
     });
     return rowsOf(resource, json)[0];
   };
@@ -165,7 +166,7 @@ export const createDataProvider = (config: AdminConfig, getToken: GetToken): Adm
       });
     },
 
-    create: async (name: string, params: any) => ({ data: await write(name, changes(params.data)) }),
+    create: async (name: string, params: any) => ({ data: await write(name, changes(params.data), undefined, params.data.id) }),
 
     update: async (name: string, params: any) => {
       const changed = changes(params.data, params.previousData);

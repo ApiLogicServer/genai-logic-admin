@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { loadAdminConfig } from "./config/adminYaml";
+import { loadAdminConfig, NoSuchApp } from "./config/adminYaml";
 import { createAuth } from "./data/auth";
 import { App } from "./app/App";
 
@@ -11,6 +11,8 @@ const Problem = ({ error }: { error: any }) => (
     <pre style={{ whiteSpace: "pre-wrap", background: "#f6f6f6", padding: 16, borderRadius: 8 }}>{String(error?.message ?? error)}</pre>
     {error?.name === "YAMLException" && <p>Fix <code>ui/admin/admin.yaml</code> and reload. If the line is a <code>show_when</code>,
       put quotes around the whole expression: <code>show_when: '...'</code></p>}
+    {error instanceof NoSuchApp && error.apps.length > 0 && <><p>This project's apps:</p>
+      <ul>{error.apps.map((each) => <li key={each}><a href={`/admin/${encodeURIComponent(each)}`}>{each}</a></li>)}</ul></>}
   </div>
 );
 

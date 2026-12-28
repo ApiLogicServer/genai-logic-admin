@@ -25,7 +25,7 @@ export default defineConfig({
   build: { outDir: "build", chunkSizeWarningLimit: 2500 },
   server: {
     proxy: Object.fromEntries(
-      ["/api", "/ui", "/dashboard", "/project_summary", "/page_help", "/page_suggestions", "/admin-app/home.js"].map((path) => [path, server])),
+      ["/api", "/ui", "/dashboard", "/project_summary", "/page_help", "/page_suggestions", "/admin_apps", "/admin-app/home.js"].map((path) => [path, server])),
   },
   test: { include: ["tests/**/*.test.ts"] },
 });

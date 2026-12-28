@@ -117,6 +117,7 @@ export const RowGrid = (props: RowGridProps) => {
     for (const each of attributes) values[each.name] = toServer(kindOf(resource.name, each), edited[each.name]);
     const missing = attributes.filter((each) => each.required && isEmpty(values[each.name]) && isShown(each.showWhen, edited, inserting));
     if (missing.length) throw new Error(`Please enter ${missing.map((each) => each.label).join(", ")}`);
+    if (values.id === before.id && inserting) delete values.id; // the draft's own id, not a key you typed
     if (inserting) {
       const { data: created } = await data.create<Row>(resource.name, {
         data: Object.fromEntries(Object.entries({ ...values, ...parentKeys }).filter(([, value]) => !isEmpty(value))),

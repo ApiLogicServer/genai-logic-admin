@@ -1,11 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Box, Dialog, DialogContent, DialogTitle, Divider, ListItemIcon, ListItemText, MenuItem, TextField, Typography } from "@mui/material";
+import AppsIcon from "@mui/icons-material/AppsOutlined";
 import FilterIcon from "@mui/icons-material/FilterAlt";
 import HomeIcon from "@mui/icons-material/HomeOutlined";
 import PaletteIcon from "@mui/icons-material/PaletteOutlined";
 import TableIcon from "@mui/icons-material/TableRowsOutlined";
 import { AppBar, Layout, Logout, Menu, TitlePortal, UserMenu, useStore } from "react-admin";
 import { useLocation } from "react-router-dom";
+import { appNameFor, loadApps } from "../config/adminYaml";
 import { useConfig } from "../config/context";
 import { HelpPanel } from "../help/HelpPanel";
 import { PreviewProvider } from "../pages/ParentPreview";
@@ -34,9 +36,18 @@ const Settings = ({ close }: { close: () => void }) => {
 const AppMenuBar = () => {
   const { authentication } = useConfig();
   const [open, setOpen] = useState(false);
+  const [apps, setApps] = useState<string[]>([]);
+  useEffect(() => { loadApps().then(setApps); }, []);
+  const here = appNameFor(window.location.pathname);
   return <>
     <AppBar userMenu={<UserMenu>
       <MenuItem onClick={() => setOpen(true)}><ListItemIcon><PaletteIcon fontSize="small" /></ListItemIcon><ListItemText>UI Settings</ListItemText></MenuItem>
+      {apps.length > 1 && <Divider />}
+      {apps.length > 1 && apps.map((each) => (
+        <MenuItem key={each} component="a" href={`/admin/${encodeURIComponent(each)}`} selected={each === here} aria-current={each === here ? "page" : undefined}>
+          <ListItemIcon><AppsIcon fontSize="small" /></ListItemIcon><ListItemText>{each}</ListItemText>
+        </MenuItem>
+      ))}
       {authentication && <Divider />}
       {authentication && <Logout />}
       <Divider />

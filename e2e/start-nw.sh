@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start a fresh private copy of nw_sample on 5656, serving this repo's build: for the browser tests, or to try the app.
 #
-#   npm run build && e2e/start-nw.sh        then, in another terminal: npx playwright test nw help
+#   npm run build && e2e/start-nw.sh        then, in another terminal: npx playwright test nw help user-tables apps
 #
 # The copy is made each time, so the tests always start from the same data. It gets the Admin App's server side and nw's
 # yaml and help from gold (../ApiLogicServer-src), so gold is tested before a BLT. Ctrl+C stops it. samples/ is never changed.
@@ -25,6 +25,8 @@ rsync -a --exclude venv --exclude __pycache__ --exclude 'logs/*' --exclude .git 
 cp "$gold/base/api/api_discovery/page_help.py" "$copy/api/api_discovery/"
 cp "$gold/base/ui/admin/admin_loader.py" "$copy/ui/admin/"
 cp "$gold/base/api/system/rule_notes.py" "$copy/api/system/"
+cp "$gold/nw/api/api_discovery/authentication_expose_api_models.py" "$copy/api/api_discovery/"   # the user tables, and their app
+cp "$gold/base/ui/admin/authentication_admin.yaml" "$copy/ui/admin/"
 cp -R "$gold/nw/logic/"* "$copy/logic/"                      # nw's rules
 rm -rf "$copy/ui/admin/help" "$copy/ui/admin/suggestions"; mkdir -p "$copy/ui/admin/help"
 cp "$gold/base/ui/admin/help/"* "$copy/ui/admin/help/"

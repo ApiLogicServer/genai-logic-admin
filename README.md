@@ -93,7 +93,7 @@ npm run typecheck
 
 ```bash
 npm run build && e2e/start-nw.sh          # leave it running
-npx playwright test nw help               # in another terminal
+npx playwright test nw help user-tables apps               # in another terminal
 ```
 
 **Start it again before each run:** the tests change data and files, and the script makes a new copy each time.

@@ -204,15 +204,30 @@ export const parseAdminYaml = (text: string): AdminConfig => {
   };
 };
 
-/** /admin-app/... uses admin.yaml; /admin/my-app uses my-app.yaml */
-export const yamlUrlFor = (pathname: string): string => {
-  const custom = pathname.match(/^\/admin\/([^/]+)/)?.[1];
-  return `/ui/admin/${custom ? custom.replace(/\.yaml$/, "") : "admin"}.yaml`;
+/** each ui/admin/<name>.yaml is an app, at /admin/<name>. /admin-app/... is admin.yaml */
+export const appNameFor = (pathname: string): string => pathname.match(/^\/admin\/([^/]+)/)?.[1].replace(/\.yaml$/, "") ?? "admin";
+export const yamlUrlFor = (pathname: string): string => `/ui/admin/${appNameFor(pathname)}.yaml`;
+
+/** the project's apps, by name. None if the project's server is too old to say */
+export const loadApps = async (): Promise<string[]> => {
+  try {
+    const response = await fetch("/admin_apps", { cache: "no-store" });
+    const apps = response.ok ? await response.json() : [];
+    return Array.isArray(apps) ? apps : [];
+  } catch { return []; }
 };
+
+export class NoSuchApp extends Error {
+  constructor(readonly app: string, readonly apps: string[]) {
+    super(`There is no app named ${app}: this project has no ui/admin/${app}.yaml`);
+    this.name = "NoSuchApp";
+  }
+}
 
 export const loadAdminConfig = async (): Promise<AdminConfig> => {
   const url = yamlUrlFor(window.location.pathname);
   const response = await fetch(url, { cache: "no-store" }); // always the current file: nothing to go stale
+  if (response.status === 404) throw new NoSuchApp(decodeURIComponent(appNameFor(window.location.pathname)), await loadApps());
   if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
   const config = parseAdminYaml(await response.text());
   // known before the first page is drawn: a panel that appears later moves everything under the user's mouse
